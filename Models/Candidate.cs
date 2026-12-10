@@ -72,7 +72,7 @@ public class Candidate : Entity
         {
             throw new InvalidOperationException("Нанять можно только активного кандидата");
         }
-        Status = CandidateStatus.Hired;
+        Status = CandidateStatus.Hired; // Устроенный кандидат
     }
 
     public void MarkDeleted()
