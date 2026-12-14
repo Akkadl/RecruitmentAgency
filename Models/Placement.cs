@@ -58,6 +58,6 @@ public class Placement : Entity
 
     public bool NeedsReplacement()
     {
-        return FireDate.HasValue && FireDate.Value <= HireDate.AddMonths(3);
+        return FireDate.HasValue && FireDate.Value <= HireDate.AddMonths(3); // положена ли замена (если кандидата уволили в течение 3 месяцев после приёма, агентство бесплатно даёт замену)
     }
 }
