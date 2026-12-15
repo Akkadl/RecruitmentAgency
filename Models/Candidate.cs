@@ -16,7 +16,21 @@ public class Candidate : Entity
     public decimal MinSalary { get; private set; } // минимальная зарплата, на которую согласен
     public string DesiredDistrict { get; private set; } // желаемый район работы
     public CandidateStatus Status { get; private set; } // статус кандидата
+    public int Age
+    {
+        get
+        {
+            var today = DateTime.Today;
+            int age = today.Year - BirthDate.Year;
 
+            if (BirthDate.Date > today.AddYears(-age))
+            {
+                age--;
+            }
+
+            return age;
+        }
+    }
     public Candidate(string lastName, string firstName, string middleName, string address, string phone, string email,
         Gender gender, DateTime birthDate, Education education, string desiredPosition, int experience,
         decimal minSalary, string desiredDistrict)
