@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.UI;
@@ -8,7 +9,43 @@ public static class ConsoleHelper
     public static string ReadString(string prompt)
     {
         Console.Write(prompt);
-        return Console.ReadLine()?.Trim() ?? string.Empty;
+        string? line = Console.ReadLine();
+        if (line == null)
+        {
+            throw new EndOfStreamException("Ввод завершён");
+        }
+        return line.Trim();
+    }
+
+    public static string ReadPassword(string prompt)
+    {
+        Console.Write(prompt);
+        if (Console.IsInputRedirected)
+        {
+            return Console.ReadLine() ?? throw new EndOfStreamException("Ввод завершён");
+        }
+
+        StringBuilder password = new StringBuilder();
+        while (true)
+        {
+            ConsoleKeyInfo key = Console.ReadKey(true);
+            if (key.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+                return password.ToString();
+            }
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (password.Length > 0)
+                {
+                    password.Length--;
+                }
+            }
+            else if (!char.IsControl(key.KeyChar))
+            {
+                password.Append(key.KeyChar);
+            }
+        }
     }
 
     public static int ReadInt(string prompt)
