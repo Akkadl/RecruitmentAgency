@@ -201,10 +201,15 @@ public class CandidateMenu
 
         foreach (Candidate c in list)
         {
-            Console.WriteLine($"{c.Id}. {c.LastName} {c.FirstName} {c.MiddleName}, {c.Age} лет, " +
+            Console.WriteLine($"{c.Id}. {FullName(c)}, {c.Age} лет, " +
                               $"{c.DesiredPosition}, район: {c.DesiredDistrict}, " +
                               $"от {c.MinSalary:N0} руб., статус: {StatusText(c.Status)}");
         }
+    }
+
+    private static string FullName(Candidate c)
+    {
+        return $"{c.LastName} {c.FirstName} {c.MiddleName}".Trim();
     }
 
     private static string StatusText(CandidateStatus status)
