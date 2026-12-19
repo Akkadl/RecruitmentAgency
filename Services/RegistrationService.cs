@@ -3,6 +3,7 @@ using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.Services;
 
+// Регистрация договоров и заявок кандидатов: объединяет создание записи и выдачу номера.
 public class RegistrationService
 {
     private readonly DataStore _store;
@@ -14,6 +15,7 @@ public class RegistrationService
         _numbers = numbers ?? throw new ArgumentNullException(nameof(numbers));
     }
 
+    // Заключает договор с работодателем и присваивает ему номер.
     public Contract SignContract(Employer employer, DateTime date)
     {
         if (employer == null)
@@ -27,6 +29,7 @@ public class RegistrationService
         return contract;
     }
 
+    // Регистрирует заявку кандидата и сразу оформляет квитанцию об оплате.
     public Receipt RegisterJobRequest(Candidate candidate, decimal amount, DateTime date)
     {
         if (candidate == null)

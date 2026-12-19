@@ -3,10 +3,12 @@ using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.Tests;
 
+// Вспомогательные методы: создают готовые объекты, чтобы тесты были короткими.
 internal static class TestData
 {
     public static DataStore NewStore()
     {
+        // Путь к файлу нужен конструктору, но Save() в тестах не вызывается
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         return new DataStore(path);
     }

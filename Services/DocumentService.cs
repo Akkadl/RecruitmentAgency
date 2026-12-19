@@ -4,6 +4,7 @@ using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.Services;
 
+// Формирование выходных документов в виде текста и сохранение их в файлы.
 public class DocumentService
 {
     private readonly DataStore _store;
@@ -13,6 +14,7 @@ public class DocumentService
         _store = store ?? throw new ArgumentNullException(nameof(store));
     }
 
+    // Квитанция (приходный ордер) об оплате заявки.
     public string BuildReceipt(Receipt receipt)
     {
         if (receipt == null)
@@ -34,8 +36,11 @@ public class DocumentService
         return sb.ToString();
     }
 
+    // Список согласованных предложений-заявок: для одного работодателя или для всех.
     public string BuildAgreedList(Employer? employer = null)
     {
+        // Запрос LINQ в синтаксисе запросов: соединяет приёмы, вакансии, договоры,
+        // работодателей и кандидатов, сортирует по дате приёма.
         var rows = (from p in _store.Placements
                     join v in _store.Vacancies on p.VacancyId equals v.Id
                     join c in _store.Contracts on v.ContractId equals c.Id
@@ -68,6 +73,7 @@ public class DocumentService
         return sb.ToString();
     }
 
+    // Резюме кандидата (для печати или отправки).
     public string BuildResume(Candidate candidate)
     {
         if (candidate == null)
@@ -91,6 +97,7 @@ public class DocumentService
         return sb.ToString();
     }
 
+    // Сохраняет документ в папку Documents. Недопустимые символы в имени заменяются на "-".
     public string SaveToFile(string fileName, string content)
     {
         if (string.IsNullOrWhiteSpace(fileName))
@@ -112,6 +119,7 @@ public class DocumentService
         return path;
     }
 
+    // Вспомогательные методы: ФИО одной строкой, текстовые названия пола и образования.
     private static string FullName(Candidate candidate)
     {
         return $"{candidate.LastName} {candidate.FirstName} {candidate.MiddleName}".Trim();

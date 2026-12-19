@@ -3,6 +3,7 @@ using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.Services;
 
+// Подбор кандидатов: автоматический по вакансии и поиск с необязательными фильтрами.
 public class MatchingService
 {
     private readonly DataStore _store;
@@ -12,6 +13,8 @@ public class MatchingService
         _store = store ?? throw new ArgumentNullException(nameof(store));
     }
 
+    // Автоподбор: возвращает основных кандидатов, подходящих под вакансию.
+    // Каждый Where добавляет одно условие, кандидат должен удовлетворять всем.
     public List<Candidate> FindForVacancy(Vacancy vacancy)
     {
         if (vacancy == null)
@@ -23,6 +26,7 @@ public class MatchingService
             return new List<Candidate>();
         }
 
+        // Цепочка условий LINQ: статус, профессия, район, зарплата, образование, опыт, возраст, пол.
         return _store.Candidates
             .Where(c => c.Status == CandidateStatus.Active)
             .Where(c => string.Equals(c.DesiredPosition, vacancy.Position, StringComparison.OrdinalIgnoreCase))
@@ -37,6 +41,8 @@ public class MatchingService
             .ToList();
     }
 
+    // Поиск по необязательным фильтрам: часть названия профессии, минимальное образование,
+    // предельная зарплата. Запрос строится по шагам и выполняется только в ToList().
     public List<Candidate> SearchCandidates(string? position, Education? minEducation, decimal? maxSalary)
     {
         IEnumerable<Candidate> query = _store.Candidates

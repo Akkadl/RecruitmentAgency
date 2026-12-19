@@ -1,14 +1,18 @@
 namespace RecruitmentAgency.Models;
 
+// Приём кандидата на работу по вакансии. Хранит гонорар агентства и дату увольнения.
 public class Placement : Entity
 {
-    public int CandidateId { get; private set; } // ID принятого кандидата
-    public int VacancyId { get; private set; } // ID вакансии, на которую приняли
-    public DateTime HireDate { get; private set; } // дата приёма
-    public decimal Fee { get; private set; } // гонорар агентству
-    public bool IsFeePaid { get; private set; } // оплатил ли работодатель гонорар
-    public DateTime? FireDate { get; private set; } // дата увольнения, null, пока не уволен
+    public int CandidateId { get; private set; }
+    public int VacancyId { get; private set; }
+    public DateTime HireDate { get; private set; }
+    public decimal Fee { get; private set; }
+    // Оплатил ли работодатель гонорар агентству.
+    public bool IsFeePaid { get; private set; }
+    // Дата увольнения. Значение null означает, что сотрудник работает.
+    public DateTime? FireDate { get; private set; }
 
+    // Создаёт запись о приёме. Гонорар должен быть больше нуля, дата не в будущем.
     public Placement(int candidateId, int vacancyId, DateTime hireDate, decimal fee)
     {
         if (candidateId <= 0)
@@ -34,6 +38,7 @@ public class Placement : Entity
         Fee = fee;
     }
 
+    // Фиксирует оплату гонорара. Повторная оплата - ошибка.
     public void MarkFeePaid()
     {
         if (IsFeePaid)
@@ -43,6 +48,7 @@ public class Placement : Entity
         IsFeePaid = true;
     }
 
+    // Фиксирует увольнение сотрудника. Дата увольнения не может быть раньше даты приёма.
     public void Dismiss(DateTime fireDate)
     {
         if (FireDate != null)
@@ -56,8 +62,9 @@ public class Placement : Entity
         FireDate = fireDate;
     }
 
+    // Положена ли бесплатная замена: сотрудник уволен не позже чем через 3 месяца после приёма.
     public bool NeedsReplacement()
     {
-        return FireDate.HasValue && FireDate.Value <= HireDate.AddMonths(3); // положена ли замена (если кандидата уволили в течение 3 месяцев после приёма, агентство бесплатно даёт замену)
+        return FireDate.HasValue && FireDate.Value <= HireDate.AddMonths(3);
     }
 }

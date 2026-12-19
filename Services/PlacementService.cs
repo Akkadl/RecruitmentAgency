@@ -3,6 +3,7 @@ using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.Services;
 
+// Приём на работу, оплата гонорара, увольнение и замена.
 public class PlacementService
 {
     private readonly DataStore _store;
@@ -12,6 +13,7 @@ public class PlacementService
         _store = store ?? throw new ArgumentNullException(nameof(store));
     }
 
+    // Оформляет приём: создаёт запись, переводит кандидата в "устроенный", закрывает вакансию.
     public Placement Hire(Candidate candidate, Vacancy vacancy, decimal fee, DateTime hireDate)
     {
         if (candidate == null)
@@ -31,6 +33,8 @@ public class PlacementService
             throw new InvalidOperationException("Вакансия уже закрыта");
         }
 
+        // Сначала создаётся запись о приёме (она проверяет гонорар и дату),
+        // и только потом меняются статусы, чтобы при ошибке ничего не изменилось.
         Placement placement = new Placement(candidate.Id, vacancy.Id, hireDate, fee);
 
         candidate.MarkHired();
@@ -40,6 +44,7 @@ public class PlacementService
         return placement;
     }
 
+    // Регистрирует оплату гонорара работодателем.
     public void RegisterFee(Placement placement)
     {
         if (placement == null)
@@ -49,6 +54,7 @@ public class PlacementService
         placement.MarkFeePaid();
     }
 
+    // Фиксирует увольнение. Возвращает true, если положена бесплатная замена.
     public bool Dismiss(Placement placement, DateTime fireDate)
     {
         if (placement == null)
@@ -59,6 +65,7 @@ public class PlacementService
         return placement.NeedsReplacement();
     }
 
+    // Создаёт новую вакансию вместо старой (для бесплатной замены): копия условий, одно место.
     public Vacancy CreateReplacementVacancy(Placement placement)
     {
         if (placement == null)

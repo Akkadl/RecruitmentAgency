@@ -1,13 +1,17 @@
 namespace RecruitmentAgency.Models;
 
+// Договор между агентством и работодателем. Номер имеет вид "порядковый номер/год".
 public class Contract : Entity
 {
-    public string Number { get; private set; } //Номер вида 5/2026
-    public DateTime Date { get; private set; } // Дата Заключения. Встроенный тип C#
-    public int EmployerId { get; private set; } // Id работодателя
-     
+    // Номер договора, дата подписания и номер работодателя (Id).
+    public string Number { get; private set; }
+    public DateTime Date { get; private set; }
+    public int EmployerId { get; private set; }
+
+    // Создаёт договор. Сначала проверяются данные, и только потом присваиваются свойства.
     public Contract(string number, DateTime date, int employerId)
     {
+        // Проверка входных данных: неверные данные - исключение, объект не создаётся.
         if (string.IsNullOrWhiteSpace(number))
         {
             throw new ArgumentException("Номер договора не может быть пустым");
@@ -16,7 +20,7 @@ public class Contract : Entity
         {
             throw new ArgumentException("Укажите работодателя");
         }
-        Number = number; 
+        Number = number;
         Date = date;
         EmployerId = employerId;
     }

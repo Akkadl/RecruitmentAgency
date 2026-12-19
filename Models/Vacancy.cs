@@ -1,19 +1,24 @@
 namespace RecruitmentAgency.Models;
 
+// Вакансия работодателя: профессия, зарплата и ограничения на кандидата.
 public class Vacancy : Entity
 {
-    public int ContractId { get; private set; } // Номер договора, по которому создана вакансия. Это ссылка на Contract через Id
-    public string Position { get; private set; } // Профессия или должность, кого ищут
-    public int PlacesCount { get; private set; } // Сколько человек нужно взять на эту должность
-    public decimal Salary { get; private set; } // Предлагаемая зарплата
-    public string District { get; private set; } // Район города, где находится рабочее место
-    public Gender? RequiredGender { get; private set; } // Если работодатель хочет только мужчин или только женщин. Если пол не важен, будет null
-    public int MinAge { get; private set; } // Минимальный возраст кандидата
-    public int MaxAge { get; private set; } // Максимальный возраст кандидата
-    public Education MinEducation { get; private set; } // Образование не ниже указанного
-    public int MinExperience { get; private set; } // Минимальный стаж в годах
-    public bool IsClosed { get; private set; } // Закрыта ли вакансия (кандидата уже приняли). У новой всегда false
+    // Номер договора, в рамках которого размещена вакансия.
+    public int ContractId { get; private set; }
+    public string Position { get; private set; }
+    public int PlacesCount { get; private set; }
+    public decimal Salary { get; private set; }
+    public string District { get; private set; }
+    // Требуемый пол. Значение null означает, что пол не имеет значения.
+    public Gender? RequiredGender { get; private set; }
+    public int MinAge { get; private set; }
+    public int MaxAge { get; private set; }
+    public Education MinEducation { get; private set; }
+    public int MinExperience { get; private set; }
+    // Признак закрытой вакансии (на неё уже принят сотрудник).
+    public bool IsClosed { get; private set; }
 
+    // Создаёт вакансию, предварительно проверяя все ограничения.
     public Vacancy(int contractId, string position, int placesCount, decimal salary, string district,
         Gender? requiredGender, int minAge, int maxAge, Education minEducation, int minExperience)
     {
@@ -50,6 +55,7 @@ public class Vacancy : Entity
         MinExperience = minExperience;
     }
 
+    // Закрывает вакансию. Повторное закрытие - ошибка.
     public void Close()
     {
         if (IsClosed)

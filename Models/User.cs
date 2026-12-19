@@ -1,5 +1,6 @@
 namespace RecruitmentAgency.Models;
 
+// Пользователь системы. Пароль не хранится: только хеш и соль.
 public class User : Entity
 {
     public string Login { get; private set; }
@@ -7,6 +8,7 @@ public class User : Entity
     public string Salt { get; private set; }
     public UserRole Role { get; private set; }
 
+    // Создаёт пользователя. Логин, хеш пароля и соль обязательны.
     public User(string login, string passwordHash, string salt, UserRole role)
     {
         if (string.IsNullOrWhiteSpace(login))
@@ -17,7 +19,7 @@ public class User : Entity
         {
             throw new ArgumentException("Хеш пароля не указан");
         }
-        if (string.IsNullOrWhiteSpace(salt)) // если кто-то получит файл с данными, он не узнает пароли. Одинаковые пароли у разных людей дают разные хеши благодаря соли.
+        if (string.IsNullOrWhiteSpace(salt))
         {
             throw new ArgumentException("Соль не указана");
         }

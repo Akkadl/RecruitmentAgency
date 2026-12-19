@@ -6,10 +6,14 @@ using RecruitmentAgency.Models;
 
 namespace RecruitmentAgency.Data;
 
+// Хранилище данных программы. Держит все списки в памяти, выдаёт их только для чтения
+// и умеет сохранять данные в файл JSON и загружать их при следующем запуске.
 public class DataStore
 {
+    // Путь к файлу данных.
     private readonly string _filePath;
 
+    // Закрытые списки: изменить их можно только через методы Add... этого класса.
     private readonly List<Employer> _employers = new();
     private readonly List<Contract> _contracts = new();
     private readonly List<Vacancy> _vacancies = new();
@@ -19,6 +23,7 @@ public class DataStore
     private readonly List<Placement> _placements = new();
     private readonly List<User> _users = new();
 
+    // Открытые свойства: списки доступны только для чтения и поиска.
     public IReadOnlyList<Employer> Employers => _employers;
     public IReadOnlyList<Contract> Contracts => _contracts;
     public IReadOnlyList<Vacancy> Vacancies => _vacancies;
@@ -28,6 +33,7 @@ public class DataStore
     public IReadOnlyList<Placement> Placements => _placements;
     public IReadOnlyList<User> Users => _users;
 
+    // Создаёт хранилище, привязанное к файлу данных.
     public DataStore(string filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath))
@@ -37,6 +43,7 @@ public class DataStore
         _filePath = filePath;
     }
 
+    // Методы добавления. Каждый делегирует работу обобщённому методу Add<T>.
     public void AddEmployer(Employer employer) => Add(_employers, employer);
     public void AddContract(Contract contract) => Add(_contracts, contract);
     public void AddVacancy(Vacancy vacancy) => Add(_vacancies, vacancy);
@@ -46,6 +53,8 @@ public class DataStore
     public void AddPlacement(Placement placement) => Add(_placements, placement);
     public void AddUser(User user) => Add(_users, user);
 
+    // Сохраняет все данные в файл. Запись идёт во временный файл, который затем
+    // заменяет основной: при сбое старые данные не будут повреждены.
     public void Save()
     {
         Snapshot snapshot = new Snapshot
@@ -66,6 +75,8 @@ public class DataStore
         File.Move(tempPath, _filePath, overwrite: true);
     }
 
+    // Загружает данные из файла. Если файла нет (первый запуск), ничего не делает.
+    // Если файл повреждён, выбрасывает исключение, чтобы не затереть данные пустыми.
     public void Load()
     {
         if (!File.Exists(_filePath))
@@ -99,6 +110,8 @@ public class DataStore
         Replace(_users, snapshot.Users);
     }
 
+    // Добавляет любую сущность в список: проверяет её, выдаёт следующий Id и вставляет.
+    // Ограничение "where T : Entity" допускает только наследников Entity.
     private static void Add<T>(List<T> list, T item) where T : Entity
     {
         if (item == null)
@@ -106,17 +119,21 @@ public class DataStore
             throw new ArgumentNullException(nameof(item));
         }
 
+        // Следующий номер = максимальный существующий + 1 (для пустого списка - 1).
         int nextId = list.Count == 0 ? 1 : list.Max(e => e.Id) + 1;
         item.SetId(nextId);
         list.Add(item);
     }
 
+    // Заменяет содержимое списка загруженными данными.
     private static void Replace<T>(List<T> target, List<T> source)
     {
         target.Clear();
         target.AddRange(source);
     }
 
+    // Настройки сериализации JSON: читаемый вид, кириллица без экранирования и
+    // возможность записывать свойства с закрытыми set.
     private static JsonSerializerOptions CreateOptions()
     {
         return new JsonSerializerOptions
@@ -130,6 +147,8 @@ public class DataStore
         };
     }
 
+    // Позволяет десериализатору записывать значения в свойства с private set (с помощью рефлексии).
+    // Свойства без set (вычисляемые, например Age) в файл не записываются.
     private static void AllowPrivateSetters(JsonTypeInfo typeInfo)
     {
         if (typeInfo.Kind != JsonTypeInfoKind.Object)
@@ -157,6 +176,7 @@ public class DataStore
         }
     }
 
+    // Снимок всех данных программы - то, что целиком записывается в файл.
     private class Snapshot
     {
         public List<Employer> Employers { get; set; } = new();

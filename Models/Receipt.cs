@@ -1,12 +1,14 @@
 namespace RecruitmentAgency.Models;
 
-public class Receipt : Entity // квитанция об оплате регистрации одной заявки
+// Квитанция (приходный ордер) об оплате заявки. Номер имеет вид "порядковый номер/год".
+public class Receipt : Entity
 {
-    public string Number { get; private set; } // номер вида 12/2026
-    public int JobRequestId { get; private set; } // ID оплачиваемой заявки
-    public decimal Amount { get; private set; } // сумма взноса
-    public DateTime Date { get; private set; } // дата оплаты
+    public string Number { get; private set; }
+    public int JobRequestId { get; private set; }
+    public decimal Amount { get; private set; }
+    public DateTime Date { get; private set; }
 
+    // Создаёт квитанцию: номер не пустой, заявка указана, сумма больше нуля, дата не в будущем.
     public Receipt(string number, int jobRequestId, decimal amount, DateTime date)
     {
         if (string.IsNullOrWhiteSpace(number))

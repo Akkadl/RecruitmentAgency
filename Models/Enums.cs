@@ -1,22 +1,27 @@
 namespace RecruitmentAgency.Models;
 
+// Пол человека.
 public enum Gender
 {
     Male,
     Female,
 }
+// Уровень образования. Порядок значений важен: каждый следующий уровень выше предыдущего,
+// поэтому уровни можно сравнивать операторами >= и <=.
 public enum Education
 {
-    Secondary,           // Среднее
-    SecondaryVocational, // Среднее специальное (можно также назвать Vocational)
-    Higher,               // Высшее
+    Secondary,
+    SecondaryVocational,
+    Higher,
 }
+// Статус кандидата: основной (Active), устроенный (Hired), удалённый (Deleted).
 public enum CandidateStatus
 {
-    Active,  // Основной (ищет работу)
-    Hired,   // Устроенный (принят на работу)
-    Deleted,  // Удалённый (убран из системы)
+    Active,
+    Hired,
+    Deleted,
 }
+// Роль пользователя системы: администратор или сотрудник.
 public enum UserRole
 {
     Admin,
